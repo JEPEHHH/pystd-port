@@ -5,7 +5,16 @@
 
 // The stub: replace the body below with the port. Keep the lines above as they are (tools/build.mjs).
 export function join(split_command) {
-  const error = new Error('shlex.join is not ported yet');
-  error.name = 'NotPorted';
-  throw error;
+  // Python shlex.join: joins a list of strings into a shell command, quoting as needed
+  // Single-quote style: replace ' with '\'' and wrap in single quotes
+  const quote = (s) => {
+    if (s === '') return "''";
+    // Check if quoting is needed: contains whitespace, quotes, or shell metacharacters
+    if (/[\s'"$`()\[\]{};<>&*?|~!#\\]/.test(s)) {
+      // Use single quotes, escaping internal single quotes
+      return "'" + s.replace(/'/g, "'\\''") + "'";
+    }
+    return s;
+  };
+  return split_command.map(quote).join(' ');
 }
